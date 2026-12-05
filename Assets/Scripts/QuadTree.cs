@@ -6,13 +6,22 @@ using UnityEngine;
 namespace GraVTEngine
 {
     //TODO: Edge cases to handle:
-    // 1. A body occupies multiple quadrants
-    // 2. A body lays perfectly on a boundary
-    // 3. What about size? Attempting insertion of a body larger than the quadrant causes infinite subdivision
-    // 4. Max depth? What if there's many small objects in the same area?
+    // 1. A body occupies multiple quadrants - Should be good
+    // 2. A body lays perfectly on a boundary - Should be good
+    // 3. What about size? Attempting insertion of a body larger than the quadrant causes infinite subdivision - Accounted for
+    // 4. Max depth? What if there's many small objects in the same area? - Accounted for
     // 5. Identical bounds
     public class QuadTree
     {
+        public enum RemovalMode
+        {
+            NO_SIMPLIFY,
+            SIMPLIFY_DOWN,
+            SIMPLIFY_ALL
+        }
+        
+        private const int MAX_DEPTH = 10;
+        
         #nullable enable
         private QuadTree? _tlQuadrant;
         private QuadTree? _trQuadrant;
@@ -21,6 +30,7 @@ namespace GraVTEngine
         private List<IBoundingBox> _values;
         #nullable disable
         private Bounds2D _bounds;
+        private int _depth;
 
         public QuadTree()
         {
@@ -31,28 +41,66 @@ namespace GraVTEngine
                     float.MaxValue
                 )
             );
+            _depth = 0;
         }
         public QuadTree(Bounds2D bounds)
         {
             _bounds = bounds;
+            _depth = 0;
         }
         
         public bool Contains(Bounds2D bounds)
         {
-            return _bounds.Contains(bounds);
+            return _bounds.Contains(bounds.min) & _bounds.Contains(bounds.max);
         }
         
         public void Insert(IBoundingBox value)
         {
-            Bounds2D bounds = value.GetBounds();
-            if (!Contains(bounds)) throw new Exception("Root tree too small to fit object.");
-            QuadTree[] containingQuadrants = GetContainingQuadrants(bounds);
-
-            if (containingQuadrants.Length == 1) containingQuadrants[0].Insert(value);
-            else _values.Add(value);
+            if (!Contains(value.GetBounds())) throw new Exception("Root QuadTree too small to fit object.");
+            if (_depth >= MAX_DEPTH)
+            {
+                AddToSelf(value);
+                return;
+            };
+            if (!IsPopulated())
+            {
+                if (_values.Count == 0)
+                {
+                    AddToSelf(value);
+                    return;
+                }
+                else
+                {
+                    Populate();
+                    ReassignValues();
+                }
+            }
+            QuadTree[] collidingQuadrants = GetContainingQuadrants(value.GetBounds());
+            if (collidingQuadrants.Length > 1)
+            {
+                AddToSelf(value);
+                return;
+            }
+            else
+            {
+                collidingQuadrants[0].Insert(value);
+                return;
+            }
         }
 
-        private bool isPopulated()
+        public void RemoveValue(IBoundingBox value, RemovalMode mode = RemovalMode.SIMPLIFY_DOWN)
+        {
+            Bounds2D bounds = value.GetBounds();
+            QuadTree quadrant = QueryForQuadrant(bounds);
+        }
+
+        public IBoundingBox[] Query(Bounds2D queryBounds)
+        {
+            // TODO: Implement this
+            return Array.Empty<IBoundingBox>();
+        }
+
+        private bool IsPopulated()
         {
             return _tlQuadrant != null && _trQuadrant != null && _blQuadrant != null && _brQuadrant != null;
         }
@@ -67,7 +115,7 @@ namespace GraVTEngine
         
         private QuadTree[] GetContainingQuadrants(Bounds2D bounds)
         {
-            if (!isPopulated()) Populate();
+            if (!IsPopulated()) Populate();
             List<QuadTree> result = new List<QuadTree>();
             // Quadrants can no longer be null, because they were checked and Populated
             if(_tlQuadrant!.Contains(bounds)) result.Add(_tlQuadrant);
@@ -76,6 +124,32 @@ namespace GraVTEngine
             if(_brQuadrant!.Contains(bounds)) result.Add(_brQuadrant);
             
             return result.ToArray();
+        }
+
+        private void AddToSelf(IBoundingBox value)
+        {
+            _values.Add(value);
+        }
+
+        private void ReassignValues()
+        {
+            for (int i = 0; i < _values.Count; i++)
+            {
+                Bounds2D bounds = _values[i].GetBounds();
+                QuadTree[] containingQuadrants = GetContainingQuadrants(_bounds);
+                if (containingQuadrants.Length == 1)
+                {
+                    Insert(_values[i]);
+                    _values.RemoveAt(i);
+                    i--;
+                }
+            }
+        }
+
+        private QuadTree QueryForQuadrant(Bounds2D queryBounds)
+        {
+            // TODO: Implement this
+            return null;
         }
     }
 }
