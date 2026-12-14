@@ -95,6 +95,16 @@ namespace GraVTEngine
             }
         }
 
+        public bool Has(IBoundingBox value)
+        {
+            IBoundingBox[] results = Query(value.GetBounds());
+            foreach(IBoundingBox body in results)
+            {
+                if (body == value) return true;
+            }
+            return false;
+        }
+        
         public void RemoveValue(IBoundingBox value, RemovalMode mode = RemovalMode.SIMPLIFY_DOWN)
         {
             QuadTree quadrant = QueryForQuadrant(value);

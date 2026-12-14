@@ -67,6 +67,12 @@ public class TinyObject : MonoBehaviour, IBoundingBox
         return new Bounds2D(bounds3D.center, bounds3D.size);
     }
 
+    public void OnCollide()
+    {
+        // TODO: Implement this
+        throw new NotImplementedException();
+    }
+    
     private void OnEnable()
     {
         world2D.RegisterObject(this);
