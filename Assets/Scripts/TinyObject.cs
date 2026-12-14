@@ -2,6 +2,12 @@ using System;
 using GraVTEngine;
 using UnityEngine;
 
+/// <summary>
+/// TinyObject is a class representing the smallest objects graVT can simulate. Size is not meant to be taken literally
+/// here, because technically both a grain of sand and a space rocket can be TinyObjects. You should use TinyObject for
+/// physics objects that use dynamic position simulation by accounting for forces, especially gravity. TinyObjects do
+/// not emit a gravitational field of their own.
+/// </summary>
 public class TinyObject : MonoBehaviour, IBoundingBox
 {
     /// <summary>
@@ -51,6 +57,10 @@ public class TinyObject : MonoBehaviour, IBoundingBox
         _angularVelocity += (torque / momentOfInertia) * Time.fixedDeltaTime;
     }
 
+    /// <summary>
+    /// Returns the bounds encompassing the object's collider.
+    /// </summary>
+    /// <returns>Bounds2D representing the smallest AABB that contains the object's collider.</returns>
     public Bounds2D GetBounds()
     {
         Bounds bounds3D = collider.bounds;
