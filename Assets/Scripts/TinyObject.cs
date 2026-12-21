@@ -15,6 +15,9 @@ public class TinyObject : MonoBehaviour, IBoundingBox
     /// </summary>
     public World2D world2D;
     private const float RadiansToDegrees = 180f / Mathf.PI;
+
+    [Tooltip("Toggle to true, to make the object draw it's bounds")] [SerializeField]
+    private bool debugDraw = false;
     
     [Tooltip("Object mass in kg")] [SerializeField]
     private float mass;
@@ -75,13 +78,10 @@ public class TinyObject : MonoBehaviour, IBoundingBox
     
     private void OnEnable()
     {
-        world2D.RegisterObject(this);
     }
     
     private void Start()
     {
-        // Calculate the moment of inertia based on the collider
-        momentOfInertia = MomentOfInteriaSolver.Solve(collider, mass);
     }
 
     private void Awake()
@@ -91,11 +91,31 @@ public class TinyObject : MonoBehaviour, IBoundingBox
             Debug.Log("Collider not set. Assigning automatically.");
             collider = GetComponent<Collider2D>();
         }
+        // Calculate the moment of inertia based on the collider
+        momentOfInertia = MomentOfInteriaSolver.Solve(collider, mass);
     }
     
     private void FixedUpdate()
     {
         gameObject.transform.Translate(_linearVelocity * Time.fixedDeltaTime, Space.World);
         gameObject.transform.Rotate(0, 0, (_angularVelocity * Time.fixedDeltaTime * RadiansToDegrees));
+        if (debugDraw)
+        {
+            Vector3 min = collider.bounds.min;
+            Vector3 max = collider.bounds.max;
+            Vector3 tr = new Vector3(max.x, min.y, min.z);
+            Vector3 bl = new Vector3(min.x, max.y, min.z);
+            Debug.DrawLine(min, tr, Color.red);
+            Debug.DrawLine(min, bl, Color.red);
+            Debug.DrawLine(bl, max, Color.red);
+            Debug.DrawLine(tr, max, Color.red);
+        }
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        if(debugDraw)
+            Gizmos.DrawWireCube(collider.bounds.center, collider.bounds.size);
     }
 }

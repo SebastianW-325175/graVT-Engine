@@ -11,7 +11,7 @@ namespace GraVTEngine
 
         public Vector2 center
         {
-            readonly get => this.center;
+            readonly get => _center;
             set => _center = value;
         }
 

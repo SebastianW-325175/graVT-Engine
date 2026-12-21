@@ -53,9 +53,13 @@ namespace GraVTEngine
             _values = new List<IBoundingBox>();
         }
 
+        public Bounds2D GetBounds() => _bounds;
+        
+        public int GetDepth() => _depth;
+
         public bool Contains(Bounds2D bounds)
         {
-            return _bounds.Contains(bounds.min) & _bounds.Contains(bounds.max);
+            return _bounds.Contains(bounds.min) && _bounds.Contains(bounds.max);
         }
 
         public void Insert(IBoundingBox value)
@@ -82,7 +86,7 @@ namespace GraVTEngine
                 }
             }
 
-            QuadTree[] collidingQuadrants = GetContainingQuadrants(value.GetBounds());
+            QuadTree[] collidingQuadrants = GetIntersectingQuadrants(value.GetBounds());
             if (collidingQuadrants.Length > 1)
             {
                 AddToSelf(value);
@@ -147,24 +151,26 @@ namespace GraVTEngine
 
         private void Subdivide()
         {
-            _tlQuadrant = new QuadTree(new Bounds2D(_bounds.center + _bounds.extents * -0.5f, _bounds.extents * 0.5f));
+            _tlQuadrant = new QuadTree(new Bounds2D(_bounds.center + _bounds.extents * -0.5f, _bounds.extents));
             _trQuadrant = new QuadTree(new Bounds2D(_bounds.center + _bounds.extents * new Vector2(0.5f, -0.5f),
-                _bounds.extents * 0.5f));
+                _bounds.extents));
             _blQuadrant = new QuadTree(new Bounds2D(_bounds.center + _bounds.extents * new Vector2(-0.5f, 0.5f),
-                _bounds.extents * 0.5f));
-            _brQuadrant = new QuadTree(new Bounds2D(_bounds.center + _bounds.extents * 0.5f, _bounds.extents * 0.5f));
+                _bounds.extents));
+            _brQuadrant = new QuadTree(new Bounds2D(_bounds.center + _bounds.extents * 0.5f, _bounds.extents));
         }
 
-        private QuadTree[] GetContainingQuadrants(Bounds2D bounds)
+        private QuadTree[] GetIntersectingQuadrants(Bounds2D bounds)
         {
-            if (!IsSubdivided()) Subdivide();
             List<QuadTree> result = new List<QuadTree>();
-            // Quadrants can no longer be null, because they were checked and Populated
-            if (_tlQuadrant!.Contains(bounds)) result.Add(_tlQuadrant);
-            if (_trQuadrant!.Contains(bounds)) result.Add(_trQuadrant);
-            if (_blQuadrant!.Contains(bounds)) result.Add(_blQuadrant);
-            if (_brQuadrant!.Contains(bounds)) result.Add(_brQuadrant);
-
+            if (Contains(bounds))
+            {
+                if (!IsSubdivided()) Subdivide();
+                // Quadrants can no longer be null, because they were checked and Populated
+                if(_tlQuadrant!._bounds.Intersects(bounds)) result.Add(_tlQuadrant);
+                if(_trQuadrant!._bounds.Intersects(bounds)) result.Add(_trQuadrant);
+                if(_blQuadrant!._bounds.Intersects(bounds)) result.Add(_blQuadrant);
+                if(_brQuadrant!._bounds.Intersects(bounds)) result.Add(_brQuadrant);
+            }
             return result.ToArray();
         }
 
@@ -178,7 +184,7 @@ namespace GraVTEngine
             for (int i = 0; i < _values.Count; i++)
             {
                 Bounds2D bounds = _values[i].GetBounds();
-                QuadTree[] containingQuadrants = GetContainingQuadrants(_bounds);
+                QuadTree[] containingQuadrants = GetIntersectingQuadrants(bounds);
                 if (containingQuadrants.Length == 1)
                 {
                     Insert(_values[i]);
