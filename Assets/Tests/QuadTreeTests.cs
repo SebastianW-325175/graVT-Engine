@@ -103,7 +103,7 @@ public class QuadTreeTests
     }
 
     [Test]
-    public void Insertion()
+    public void Insert()
     {
         QuadTree quadTree = new QuadTree(
             new Bounds2D(
@@ -118,24 +118,53 @@ public class QuadTreeTests
         Point2D containedPoint4 = new Point2D( new Vector2( -10, 10 ) );
         Point2D containedPoint5 = new Point2D( new Vector2( 10, 10 ) );
         
-        //TODO: Add points that aren't contained
+        Point2D uncontainedPoint1 = new Point2D( new Vector2( -100, -100 ) );
+        Point2D uncontainedPoint2 = new Point2D( new Vector2( 100, -100 ) );
+        Point2D uncontainedPoint3 = new Point2D( new Vector2( -100, 100 ) );
+        Point2D uncontainedPoint4 = new Point2D( new Vector2( 100, 100 ) );
         
         Assert.DoesNotThrow(() => { quadTree.Insert(containedPoint1); } );
         Assert.DoesNotThrow(() => { quadTree.Insert(containedPoint2); } );
         Assert.DoesNotThrow(() => { quadTree.Insert(containedPoint3); } );
         Assert.DoesNotThrow(() => { quadTree.Insert(containedPoint4); } );
         Assert.DoesNotThrow(() => { quadTree.Insert(containedPoint5); } );
+        Assert.Throws<System.Exception>(() => { quadTree.Insert(uncontainedPoint1); });
+        Assert.Throws<System.Exception>(() => { quadTree.Insert(uncontainedPoint2); });
+        Assert.Throws<System.Exception>(() => { quadTree.Insert(uncontainedPoint3); });
+        Assert.Throws<System.Exception>(() => { quadTree.Insert(uncontainedPoint4); });
     }
 
     [Test]
-    public void InsertingOne()
+    public void InsertingOneAndHas()
     {
-        QuadTree quadTree = new QuadTree();
+        QuadTree quadTree1 = new QuadTree();
+        QuadTree quadTree2 = new QuadTree();
+        QuadTree quadTree3 = new QuadTree();
+        QuadTree quadTree4 = new QuadTree();
+        QuadTree quadTree5 = new QuadTree();
         
-        Point2D containedPoint1 = new Point2D(Vector2.zero);
-        
-        Assert.DoesNotThrow(() => { quadTree.Insert(containedPoint1); });
-        Assert.That( quadTree.Has(containedPoint1), Is.True );
+        // This point NEEDS to be immediately cast to an IBoundingBox.
+        // Each time a struct is cast into an interface type, it is silently boxed in
+        // and becomes a class, which is a reference type. Should you pass the same
+        // uncast struct into an Insert() and then a Has(), the tree will return
+        // false, because the struct has been boxed twice, into two separate objects.
+        //Point2D containedPoint1 = new Point2D(Vector2.zero);
+        IBoundingBox containedPoint1 = new Point2D(Vector2.zero);
+        IBoundingBox containedPoint2 = new Point2D( new Vector2( 20, 20 ) );
+        IBoundingBox containedPoint3 = new Point2D( new Vector2( -20, 20 ) );
+        IBoundingBox containedPoint4 = new Point2D( new Vector2( 20, -20 ) );
+        IBoundingBox containedPoint5 = new Point2D( new Vector2( -20, 20 ) );
+
+        Assert.DoesNotThrow(() => { quadTree1.Insert(containedPoint1); });
+        Assert.That( quadTree1.Has(containedPoint1), Is.True );
+        Assert.DoesNotThrow(() => { quadTree1.Insert(containedPoint2); });
+        Assert.That( quadTree1.Has(containedPoint2), Is.True );
+        Assert.DoesNotThrow(() => { quadTree1.Insert(containedPoint3); });
+        Assert.That( quadTree1.Has(containedPoint3), Is.True );
+        Assert.DoesNotThrow(() => { quadTree1.Insert(containedPoint4); });
+        Assert.That( quadTree1.Has(containedPoint4), Is.True );
+        Assert.DoesNotThrow(() => { quadTree1.Insert(containedPoint5); });
+        Assert.That( quadTree1.Has(containedPoint5), Is.True );
     }
 
     [Test]
@@ -164,4 +193,39 @@ public class QuadTreeTests
         
         Assert.That( quadTree.Query(point.GetBounds()).Length > 0, Is.True );
     }
+
+    [Test]
+    public void QueryLevel3()
+    {
+        QuadTree quadTree = new QuadTree( new Bounds2D( Vector2.zero, new Vector2( 200, 200 ) ) );
+
+        Point2D pointA = new Point2D(new Vector2(-25f, -25f));
+        Point2D pointB = new Point2D(new Vector2(-25f, -50f));
+        
+        quadTree.Insert(pointA);
+        quadTree.Insert(pointB);
+        
+        Assert.That( quadTree.Query(pointA.GetBounds()).Length > 0, Is.True );
+    }
+
+    [Test]
+    public void WideQuery()
+    {
+        QuadTree quadTree = new QuadTree( new Bounds2D( Vector2.zero, new Vector2( 200, 200 ) ) );
+
+        Point2D point1 = new Point2D(new Vector2(-10f, -10f));
+        Point2D point2 = new Point2D(new Vector2(10f, -10f));
+        Point2D point3 = new Point2D(new Vector2(-10f, 10f));
+        Point2D point4 = new Point2D(new Vector2(10f, 10f));
+
+        quadTree.Insert(point1);
+        quadTree.Insert(point2);
+        quadTree.Insert(point3);
+        quadTree.Insert(point4);
+        
+        Assert.That( quadTree.Query( new Bounds2D( new Vector2( -10f, -10f ), new Vector2( 1f, 1f ) ) ).Length, Is.EqualTo(1) );
+        Assert.That( quadTree.Query( new Bounds2D( new Vector2( -10f, 0f ), new Vector2( 1f, 20f ) ) ).Length, Is.EqualTo(2) );
+        Assert.That( quadTree.Query( new Bounds2D( new Vector2( 0f, 0f ), new Vector2( 20f, 20f ) ) ).Length, Is.EqualTo(4) );
+    }
+
 }

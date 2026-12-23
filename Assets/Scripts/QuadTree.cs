@@ -70,8 +70,7 @@ namespace GraVTEngine
                 AddToSelf(value);
                 return;
             }
-
-            ;
+            
             if (!IsSubdivided())
             {
                 if (_values.Count == 0)
@@ -130,9 +129,9 @@ namespace GraVTEngine
             if (IsSubdivided())
             {
                 if (_tlQuadrant!._bounds.Intersects(queryBounds)) result.AddRange(_tlQuadrant.Query(queryBounds));
-                if (_trQuadrant!._bounds.Intersects(queryBounds)) result.AddRange(_tlQuadrant.Query(queryBounds));
-                if (_blQuadrant!._bounds.Intersects(queryBounds)) result.AddRange(_tlQuadrant.Query(queryBounds));
-                if (_brQuadrant!._bounds.Intersects(queryBounds)) result.AddRange(_tlQuadrant.Query(queryBounds));
+                if (_trQuadrant!._bounds.Intersects(queryBounds)) result.AddRange(_trQuadrant.Query(queryBounds));
+                if (_blQuadrant!._bounds.Intersects(queryBounds)) result.AddRange(_blQuadrant.Query(queryBounds));
+                if (_brQuadrant!._bounds.Intersects(queryBounds)) result.AddRange(_brQuadrant.Query(queryBounds));
             }
 
             return result.ToArray();

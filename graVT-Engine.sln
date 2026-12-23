@@ -1,17 +1,19 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 11.00
 # Visual Studio 2010
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Assembly-CSharp", "Assembly-CSharp.csproj", "{58910921-7684-e4f6-c42d-9d515dbebd67}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GraVTEngine", "GraVTEngine.csproj", "{e6088f4c-0946-52f5-8dc0-997a59d998ab}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unity.2D.Welcome", "Unity.2D.Welcome.csproj", "{db862534-cb14-98f8-3fab-22e89428d749}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "Tests.csproj", "{a9239bc8-eea7-9833-6995-a41ec5cc56a6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{58910921-7684-e4f6-c42d-9d515dbebd67}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{58910921-7684-e4f6-c42d-9d515dbebd67}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{e6088f4c-0946-52f5-8dc0-997a59d998ab}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{e6088f4c-0946-52f5-8dc0-997a59d998ab}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{a9239bc8-eea7-9833-6995-a41ec5cc56a6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{a9239bc8-eea7-9833-6995-a41ec5cc56a6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{db862534-cb14-98f8-3fab-22e89428d749}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{db862534-cb14-98f8-3fab-22e89428d749}.Debug|Any CPU.Build.0 = Debug|Any CPU
 	EndGlobalSection
