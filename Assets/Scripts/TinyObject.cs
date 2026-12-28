@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using GraVTEngine;
 using UnityEngine;
 
@@ -26,8 +27,9 @@ public class TinyObject : MonoBehaviour, IBoundingBox
     private float momentOfInertia;
 
     [Tooltip("The collider of the object. This will be used to calculate it's moment of inertia")] [SerializeField]
-    private Collider2D collider;
+    private Collider2D[] colliders;
     
+    private Vector2 _centerOfMassOffset =  Vector2.zero;
     private Vector2 _linearVelocity;
     private float _angularVelocity;
     
@@ -66,10 +68,21 @@ public class TinyObject : MonoBehaviour, IBoundingBox
     /// <returns>Bounds2D representing the smallest AABB that contains the object's collider.</returns>
     public Bounds2D GetBounds()
     {
-        Bounds bounds3D = collider.bounds;
+        Bounds bounds3D = GetBounds3D();
         return new Bounds2D(bounds3D.center, bounds3D.size);
     }
 
+    public Bounds GetBounds3D()
+    {
+        Bounds bounds3D = colliders[0].bounds;
+        for (int i = 1; i < colliders.Length; i++)
+        {
+            bounds3D.Encapsulate((colliders[i].bounds));
+        }
+
+        return bounds3D;
+    }
+    
     public void OnCollide()
     {
         // TODO: Implement this
@@ -86,13 +99,20 @@ public class TinyObject : MonoBehaviour, IBoundingBox
 
     private void Awake()
     {
-        if (collider == null)
+        if (colliders.Length == 0)
         {
-            Debug.Log("Collider not set. Assigning automatically.");
-            collider = GetComponent<Collider2D>();
+            Debug.Log("Colliders not set. Assigning automatically.");
+            colliders = GetComponents<Collider2D>();
         }
-        // Calculate the moment of inertia based on the collider
-        momentOfInertia = MomentOfInteriaSolver.Solve(collider, mass);
+        _centerOfMassOffset = CalculateCenterOfMassOffset();
+        // Calculate the moment of inertia based on the colliders
+        float massPerCollider = mass / colliders.Length;
+        foreach (Collider2D collider in colliders)
+        {
+            momentOfInertia += MomentOfInteriaSolver.Solve(collider, massPerCollider) +
+                               massPerCollider *
+                               (collider.offset - _centerOfMassOffset).sqrMagnitude;
+        }
     }
     
     private void FixedUpdate()
@@ -101,8 +121,9 @@ public class TinyObject : MonoBehaviour, IBoundingBox
         gameObject.transform.Rotate(0, 0, (_angularVelocity * Time.fixedDeltaTime * RadiansToDegrees));
         if (debugDraw)
         {
-            Vector3 min = collider.bounds.min;
-            Vector3 max = collider.bounds.max;
+            Bounds bounds3d = GetBounds3D();
+            Vector3 min = bounds3d.min;
+            Vector3 max = bounds3d.max;
             Vector3 tr = new Vector3(max.x, min.y, min.z);
             Vector3 bl = new Vector3(min.x, max.y, min.z);
             Debug.DrawLine(min, tr, Color.red);
@@ -115,7 +136,22 @@ public class TinyObject : MonoBehaviour, IBoundingBox
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
-        if(debugDraw)
-            Gizmos.DrawWireCube(collider.bounds.center, collider.bounds.size);
+        if(debugDraw && colliders.Length > 1)
+        {
+            Bounds bounds3d = GetBounds3D();
+            Gizmos.DrawWireCube(bounds3d.center, bounds3d.size);
+        }
+    }
+    
+    private Vector2 CalculateCenterOfMassOffset()
+    {
+        float massPerCollider = mass / colliders.Length;
+        Vector2 centerOfMass = Vector2.zero;
+        foreach (Collider2D collider in colliders)
+        {
+            centerOfMass += collider.offset * massPerCollider;
+        }
+
+        return centerOfMass / mass;
     }
 }

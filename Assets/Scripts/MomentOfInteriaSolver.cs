@@ -3,7 +3,6 @@ using UnityEngine;
 
 public static class MomentOfInteriaSolver
 {
-    // TODO: This assumes a non-offset collider. Account for offsets using the parallel axes theorem
     public static float Solve(Collider2D collider2D, float mass)
     {
         return collider2D switch
